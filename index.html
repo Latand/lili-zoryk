@@ -600,6 +600,34 @@ body,html{margin:0;background:#101933;width:100%;height:100%;overflow:hidden}
  #theatre.travelling:not(.facts) #clocks{top:auto;left:50%;right:auto;translate:-50% 0;bottom:calc(var(--base) + var(--cap) + 25px);width:calc(100% - 32px);justify-content:space-evenly}
  #theatre.travelling:not(.facts):has(#clocks:not([hidden],.same-time)) #speech{bottom:calc(var(--base) + var(--cap) + 75px)}
 }
+/* Keep even two lines clear of both buttons after a fast landing. */
+#theatre.landed #speech,#theatre.landed #speech.intro{
+ top:calc(var(--after) + 14px);bottom:auto;left:50%;translate:-50% 0;
+ width:min(82%,780px);text-align:center
+}
+#theatre #where.partial{display:grid;align-items:center;grid-template-columns:auto auto;column-gap:13px}
+#theatre #where.partial :is(span,small){grid-column:1/-1}
+#theatre #surfacePhoto{pointer-events:auto;font-size:16px;min-height:48px;width:auto;padding:0 16px;--face:#244663;--deep:#102542;color:#bcffef}
+#surfaceSheet{box-sizing:border-box;border:1px solid #9bc8ed66;border-radius:28px;padding:18px 22px 22px;width:min(760px,94vw,130vh);max-height:93dvh;overflow:auto;color:#fff5da;background:#152745;box-shadow:0 20px 72px #0009}
+#surfaceSheet::backdrop{background:#030918bb}
+#surfaceSheet header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#surfaceSheet h2{font-size:clamp(21px,3vw,32px);line-height:1.2;margin:0;font-weight:1000}
+#theatre #surfaceClose{width:52px;min-height:52px;padding:0;font-size:29px;flex:none}
+#surfaceSheet figure{margin:16px 0 0}
+#surfaceSheet img{display:block;width:100%;object-fit:contain;border-radius:15px;aspect-ratio:2}
+#surfaceSheet figcaption{margin-top:14px;font-size:clamp(16px,2.1vw,21px);line-height:1.35;font-weight:800}
+@media(max-width:760px),(max-height:570px){
+ #theatre #surfacePhoto{font-size:15px;min-height:44px;padding:0 12px}
+ #surfaceSheet{padding:12px 14px 15px}
+ #surfaceSheet figure{margin-top:10px}
+ #surfaceSheet figcaption{margin-top:10px}
+}
+@media(max-height:570px) and (orientation:landscape){
+ #theatre:not(.facts):has(#where.partial) #scaleTools{top:calc(var(--after) + 53px)}
+ #surfaceSheet{width:min(710px,91vw)}
+ #surfaceSheet figure{display:grid;grid-template-columns:1.4fr 1fr;align-items:center;gap:14px}
+ #surfaceSheet figcaption{margin:0}
+}
 
 #sky {
   --gold:#ffda75;--ink:#222046;--mint:#9bedd3;--text:#fff4d9;--muted:#c0d4ec;
@@ -978,7 +1006,7 @@ body,html{margin:0;background:#101933;width:100%;height:100%;overflow:hidden}
  <canvas id="path" hidden></canvas>
  <div id="gravityBox" hidden><button id="toss" aria-label="Кулька"><span></span></button><span id="strength"></span><button id="exitG" class="key"></button>
  <div class="row"><strong id="result"></strong><div><div id="powers"><button aria-label="Слабкий поштовх"><svg viewBox="0 0 42 32"><path d="M5 25Q14 -4 36 23"/><circle cx="6" cy="24" r="4"/></svg>Легко</button><button aria-label="Запустити по колу"><svg viewBox="0 0 42 32"><circle cx="21" cy="16" r="12"/><circle cx="9" cy="16" r="4"/></svg>По колу</button><button aria-label="Сильний поштовх"><svg viewBox="0 0 42 32"><path d="M5 24Q23 18 36 5M26 5H36V15"/><circle cx="6" cy="24" r="4"/></svg>Сильно</button></div><button id="againG" aria-label="Повернути кульку" title="Повернути кульку">↻</button></div><div id="legend"><i>➜ Рух</i><i>➜ Тяжіння</i></div><small id="lesson"></small></div></div>
- <div id="where" hidden><strong></strong><span id="dimension"></span><small id="detailBody"></small></div>
+ <div id="where" hidden><strong></strong><button id="surfacePhoto" hidden class="key" aria-haspopup="dialog" aria-controls="surfaceSheet">Знімки</button><span id="dimension"></span><small id="detailBody"></small></div>
  <div id="zoom" hidden>
     <button class="key" id="near" aria-label="Наблизити"></button>
     <button class="key" id="center" hidden title="Показати цілком" aria-label="Показати цілком"></button>
@@ -989,6 +1017,13 @@ body,html{margin:0;background:#101933;width:100%;height:100%;overflow:hidden}
   <nav id="dock" aria-label="Куди полетіти"></nav>
   <button class="key" id="nextStops" aria-label="Інші планети"></button>
  </div>
+ <dialog id="surfaceSheet" aria-labelledby="surfaceTitle">
+   <header><h2 id="surfaceTitle"></h2><button class="key" id="surfaceClose" aria-label="Закрити знімки" autofocus>×</button></header>
+   <figure>
+    <img alt="Карта поверхні з фотографій космічного апарата «Вояджер-2»">
+    <figcaption>«Вояджер-2» сфотографував переважно південь. Там, де бракує знімків, на карті залишили сірі ділянки.</figcaption>
+   </figure>
+ </dialog>
  <div id="speech" hidden><span></span></div>
  <div id="voiceTip" role="status" hidden></div>
  <div id="curtain" hidden></div>
@@ -997,5 +1032,5 @@ body,html{margin:0;background:#101933;width:100%;height:100%;overflow:hidden}
 <div id="sky" hidden></div>
 <div hidden id="lili" data-src="assets/pilot.49116f6aa0ac.glb"></div>
 <script src="assets/catalog.1c9e3ce0d171.js" defer></script>
-<script src="assets/play.a43b246d41fc.js" defer></script>
+<script src="assets/play.ba760373ebe3.js" defer></script>
 </html>
