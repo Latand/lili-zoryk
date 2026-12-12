@@ -1,0 +1,441 @@
+Лілі й Зорик · Подорож до зірок
+Освітня інтерактивна гра. Усі розрахунки й вибір імені працюють на пристрої.
+Положення небесних тіл обчислено за моделями. Текстури мають різні дати спостереження.
+Образи героїв і подорож вигадані. Реальні пропорції тіл подано окремо від символів на карті.
+У грі використано готовий синтетичний український голос Зорика. Озвучення — ElevenLabs (elevenlabs.io).
+Оригінальні моделі, анімація, ілюстрації та візерунок одягу створені для гри.
+За основу рига взято MakeHuman (CC0). Для анімації використано матеріали CMU.
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+Матеріали NASA та інших установ використано задля освіти. Жодна з установ не схвалювала гру.
+
+
+# Каталог зоряного неба
+
+Дані catalog.json поширюються за [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Це адаптація двох відкритих джерел.
+
+- David Nash / Astronexus, [HYG v4.1](https://github.com/astronexus/HYG-Database/blob/main/hyg/README.md), CC BY-SA 4.0. Із [hygdata_v41.csv](https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv) вибрано 15 598 зір з видимою зоряною величиною до 7,0 включно. Сонце розраховується окремо. Координати й власний рух переведено у вектори J2000, відстань у світлові роки. Для 78 об’єктів додано українські назви.
+- Stellarium team, [Modern Sky Culture](https://github.com/Stellarium/stellarium/blob/master/skycultures/modern/description.md), дані CC BY-SA 4.0. Полілінії з [index.json](https://raw.githubusercontent.com/Stellarium/stellarium/master/skycultures/modern/index.json) перетворено на 695 відрізків, що сполучають 710 зір за HIP. Це один зі способів зобразити 88 сузір’їв. Офіційні межі сузір’їв на карті відсутні.
+
+## Обчислення й обмеження
+
+[Astronomy Engine](https://github.com/cosinekitty/astronomy/tree/master/source/js) 2.1.19, Don Cross, MIT. Координати розраховано для рівня моря, без атмосферної рефракції, локального рельєфу й поглинання світла. Азимут відлічується від півночі на схід. Для тіл Сонячної системи наведено топоцентричні напрямки та відстані, зоряні величини з геоцентричної моделі. Для зір враховано лінійний власний рух, прецесію, нутацію, річну аберацію першого порядку й паралакс за наявності відстані. Орбітальний рух у подвійних системах не моделюється. Величини зір узято з каталогу. Гранична величина 7,0 включає слабкі зорі, які важко побачити неозброєним оком.
+
+
+
+MIT License
+
+Copyright (c) 2019-2023 Don Cross <cosinekitty@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+# Геометрія Сонячної системи
+
+Модуль `scripts/cosmos/solar.js` розраховує координати центрів тіл для одного моменту часу в межах 1900–2100 років. Для цього він використовує [Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy/tree/master/source/js) Дона Кросса. Текст ліцензії MIT додається разом із бібліотекою.
+
+## Як прочитати результат
+
+- `solarAt(date)` приймає JavaScript Date. `km` містить геометричний вектор від Сонця в кілометрах. Усі тіла взято одночасно, без поправки на час поширення світла. На небі видимі напрямки можуть дещо відрізнятися.
+- Осі утворюють праву трійку в середній екліптиці J2000. Вісь X спрямована на весняне рівнодення, вісь Z на північ екліптики. Для зір `equatorialToEcliptic` переводить екваторіальні вектори J2000 у цю саму систему без зміни одиниць. Нахил 84 381,448″ відповідає [системі JPL Horizons](https://ssd.jpl.nasa.gov/horizons/manual.html). Одна [астрономічна одиниця](https://ssd.jpl.nasa.gov/astro_par.html) дорівнює 149 597 870,7 км.
+- `radius` задає середній радіус, `eq` та `polar` задають екваторіальний і полярний радіуси в кілометрах. Джерела — [фізичні параметри планет JPL SSD](https://ssd.jpl.nasa.gov/planets/phys_par.html) та [NAIF pck00011](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc). Для Місяця й Сонця прийнято сферу, для планет-гігантів радіуси відповідають рівню тиску 1 бар. Кільця до радіуса не входять.
+- `gm` задає гравітаційний параметр окремого тіла в км³/с². Використано [NAIF gm_de440](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc) з ідентифікаторами 10, 199, 299, 399, 301, 499, 599, 699, 799, 899. Маси супутників у параметр планети не включено.
+
+## Обертання
+
+`pole` вказує на північний полюс за конвенцією Міжнародного астрономічного союзу. `prime` і `east` спрямовані з центра на екватор при довготі 0° та 90° на схід відповідно. Вони вже включають поворот. Для сфери Three.js із нульовим меридіаном посередині текстури локальним осям X, Y, Z відповідають `prime`, `pole`, `−east`, після переведення кожного вектора в систему сцени. Початковий меридіан і напрям розгортки конкретного зображення слід перевіряти окремо.
+
+`spin` зберігає кут W із RotationAxis у радіанах без зведення до одного оберту. Для тіл, крім Землі, відлік іде від висхідного вузла екватора тіла на земному екваторі J2000 за правилом правої руки навколо `pole`. У Венери й Урана W зменшується з часом. У газових гігантів атмосферні деталі можуть дрейфувати відносно опорного меридіана. Для Землі `spin` відповідає окремій моделі обертання Astronomy Engine. Напрямок на Гринвіч обчислюється через місцевий для Гринвіча видимий зоряний час і перетворення з істинного екватора дати до J2000 з прецесією та нутацією.
+
+Модель осі й меридіана Місяця включає періодичні члени. Зміна напрямку на Землю в цьому базисі відтворює лібрацію. Для повного опису моделей див. [RotationAxis у вихідному коді](https://github.com/cosinekitty/astronomy/blob/master/source/js/astronomy.ts). Моделі орбіт та обертання наближені. Особливо для віддалених дат впливають моделі різниці земного й всесвітнього часу та невідомі майбутні зміни швидкості обертання Землі.
+
+
+
+# Природні супутники
+
+Модуль `scripts/cosmos/moons.js` обчислює положення 19 супутників у 1900–2100 роках. Земний Місяць уже входить до модуля основних орбіт. Для обчислень у браузері потрібні лише локальні модулі збірки.
+
+## Джерела
+
+- [JPL Solar System Dynamics, Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) дає середній радіус у км і гравітаційний параметр GM у км³/с². Значення відповідають розв’язкам MAR097, JUP365, SAT441, URA111 та NEP097. Фобос, Деймос і решта тіл тут сферичні.
+- Для Іо, Європи, Ганімеда та Каллісто функція [JupiterMoons](https://github.com/cosinekitty/astronomy/tree/master/source/js#JupiterMoons) з Astronomy Engine 2.1.19 Дона Кросса дає координати й швидкості відносно Юпітера в екваторіальній системі J2000. Ліцензія MIT додається з бібліотекою. Перерахунок використовує 149 597 870,7 км на астрономічну одиницю й нахил екліптики з solar.js. Довідкові великі півосі й сидеричні періоди взято з [NASA Jovian Satellite Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html).
+- Для інших 15 тіл використано [JPL Horizons API](https://ssd-api.jpl.nasa.gov/doc/horizons.html). Запити 11 грудня 2026 року UTC повернули геометричні вектори від центра планети в середній екліптиці J2000 з mar099, sat441l, ura184_merged та nep098_merged. Для перевірки супутників Юпітера використано jup365_merged. [Таблиця середніх елементів JPL](https://ssd.jpl.nasa.gov/sats/elem/) допомогла перевірити масштаб орбіт. У модулі довідкові значення для 15 тіл отримано з рядів Horizons. Велика піввісь наближена гармонічним середнім відстані, період визначений за лінійним членом середньої довготи.
+
+## Обчислення й обмеження
+
+`samples.py` запитує для кожної з 15 орбіт по 2532 стани від 1900-01-01 до 2101-01-01 із кроком 29 діб TDB. Файли NPY містять юліанську дату, три координати в км і три компоненти швидкості в км/с. У `fit.py` з векторів положення й швидкості отримано нормаль до орбіти, вектор ексцентриситету та середню довготу. Для близьких супутників ефективний параметр тяжіння при підгонці враховує частину ефекту сплюснутості планети.
+
+У таблиці `elements` містяться масштаб орбіти, середня нормаль та три ряди коефіцієнтів для довготи, нахилу площини й ексцентриситету. Кожен ряд поєднує квадратичний поліном і гармоніки, підібрані за спектром залишку. Час відраховано в юліанських століттях від JD 2451545.0. Під час показу програма використовує TT з Astronomy Engine як наближення TDB та розв’язує рівняння Кеплера. Така модель пропускає частину короткоперіодичних збурень. Екстраполяція за межі інтервалу ненадійна.
+
+`moonsAt(date, system)` приймає JS Date і результат solarAt для тієї ж миті. Вектори `rel` та `km` відраховані від центра планети й Сонця відповідно. Світловий час не враховано. `approx` позначає власну апроксимацію. Значення false вказує на прямий результат JupiterMoons, який теж має похибку. Для всіх тіл застосовано спрощену синхронну орієнтацію. Вісь `prime` спрямована на планету, `pole` перпендикулярна до орбіти й орієнтована в північну півсферу екліптики, `east` доповнює праву трійку. Реальні меридіани, лібрації й відхилення осі обертання можуть відрізнятися.
+
+`moonPaths(date, system)` повертає замкнені еліпси з 257 трійок XYZ у км відносно планети. Перша й остання точки збігаються з поточним положенням. Порядок точок відповідає напрямку руху. Для галілеєвих супутників побудовано дотичну кеплерівську орбіту за поточним вектором стану й сумою GM планети та супутника. Для решти фіксуються наближені елементи вибраної миті.
+
+
+
+## Земля з орбіти
+
+Поверхня — NASA Earth Observatory, [Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), Reto Stöckli, NASA GSFC. [Серпень 2004 року, 21600 × 10800](https://portal.nccs.nasa.gov/datashare/g6dev/BMNG/world.200408.3x21600x10800.jpg). Для моделі карту зменшено до 8192 × 4096 і підвищено локальну різкість.
+
+Хмари — [NASA Scientific Visualization Studio, CPC Cloud Composite](https://svs.gsfc.nasa.gov/4439/), [кадр 01000](https://svs.gsfc.nasa.gov/vis/a000000/a004400/a004439/frames/8192x4096_1x1_30p/clouds_cpc/flat_cpc_clouds_8192x4096.01000.tif). Використано канал прозорості зі скоригованим контрастом. На широтах 50–60° він плавно переходить у [полярні хмари Blue Marble 2002](https://assets.science.nasa.gov/content/dam/science/esd/eo/content-feature/bluemarble/images/cloud_combined_2048.jpg), Reto Stöckli та Robert Simmon, NASA Earth Observatory. Хмарність показано за архівними спостереженнями. Дрібна структура хмар, їхній рельєф, тіні й відблиски океану змодельовані.
+
+
+Earth at night — NASA Earth Observatory, Black Marble 2016, Suomi NPP VIIRS. [Source gallery](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) and [global texture](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_01deg.jpg). Only bright radiance on the night side is displayed. These historical city lights are a visual reference.
+
+
+# Зоряне тло в польоті
+
+Панорама [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/), Ernie Wright, NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2 — ESA/Gaia/DPAC. Використано екваторіальний шар [Milky Way 8K](https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/milkyway_2020_8k.exr) без яскравих зір Hipparcos і Tycho. Лінійний OpenEXR переведено в sRGB JPEG 8192 × 4096 з корекцією експозиції та стисненням світлих тонів. [Hipparcos + Tycho 4K](https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/hiptyc_2020_4k.exr) використано лише для перевірки.
+
+Окремий шар зір використовує дані [HYG v4.1](https://github.com/astronexus/HYG-Database/blob/main/hyg/README.md), David Nash / Astronexus, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Із 15 598 записів каталогу застосунку відображено 15 553. Пропущено 45 записів без номера HIP на відстані менше 1′ від джерела HIP, щоб уникнути подвійного підрахунку світла. Це наближення може приховати слабшого сусіда в тісній парі. Частину зір між межею каталогу (7ᵐ) і межею фонового шару пропущено.
+
+## Як змінюється небо
+
+Центр карти відповідає прямому піднесенню 0 год, яке зростає ліворуч. Північ угорі. Напрямки ICRF/J2000 переведено в екліптику J2000 з нахилом 23,439291111°. Для зір враховано лінійний власний рух і зміщення спостерігача в світлових роках. За відсутності відстані паралакс дорівнює нулю. Далека панорама залишається на нескінченності.
+
+GLSL обчислює аберацію для кожної зорі й застосовує обернене перетворення до променів панорами. Максимальний фактор Лоренца γ = 100 відповідає швидкості √(1 − 10⁻⁴) c ≈ 0,999949999 c. Біля осі, протилежної руху, шейдер використовує квадрат довжини хорди між одиничними векторами, щоб зменшити втрату точності при відніманні близьких чисел. Для одиничного напрямку n від спостерігача до джерела у вихідній системі та β = v/c доплерівський множник D = γ(1 + β·n). Температура змінюється до DT. Деталі перетворення наведено в [рівняннях 2.1–2.2](https://arxiv.org/pdf/1504.02076#page=4). Болометрична яскравість панорами масштабується як D⁴, потік нерозділеної зорі як D² з урахуванням зміни тілесного кута. Для екрана динамічний діапазон стиснуто. Після фізичного розрахунку віртуальна камера визначає експозицію всього зоряного тла за доплерівським множником центрального променя кадру з урахуванням зміщення об’єктива. Коли джерела у центрі кадру віддаляються, експозиція плавно зростає до приблизно +9,9 ступеня за погляду прямо назад на 0,94 c. Програмна межа становить +31 ступінь. Якщо в кадр потрапляє напрямок руху, експозиція знижується плавно. У щільних ділянках програмно стиснуто яскравість перекривних світлових плям з урахуванням збільшення видимої густини джерел у D² разів. Для змішування кольорів використано режим Screen. Це імітує автоматичну експозицію екрана. Абсолютні яскравості між кадрами порівнювати не можна.
+
+Колір зір оцінено за B−V [за формулою Баллестероса](https://arxiv.org/abs/1201.1809) і трьома відліками спектра Планка (650, 550, 450 нм). Для зір без B−V і колірної поправки панорами взято 6400 К. Для показу на екрані температуру обмежено діапазоном 1600–40 000 К, а в темних ділянках за великого червоного зміщення підсилено контраст тла. Показ кольору й розміру світлової плями умовний. За γ = 100 поле зору 65° у напрямку проти руху відповідає приблизно 0,33° початкової панорами, тобто близько восьми її пікселів на небесному екваторі. У такій ділянці може не бути жодної зорі HYG, і тоді видно лише тьмяне червоне тло. Спектральних ліній, орбіт подвійних систем, зміни відстані через власну променеву швидкість і часу поширення світла від рухомих зір модель не враховує.
+
+
+
+# Міжнародна космічна станція та телескоп «Габбл»
+
+## Вигляд і розміри
+
+Геометрію й текстури обох моделей створено програмно в Three.js. За орієнтир слугували фотографії й описи NASA. У застосунку використано лише створені для нього моделі. Орієнтацію апаратів і панелей обрано для огляду. Розміщення обладнання спрощене, актуальна конфігурація станції може відрізнятися.
+
+- МКС має [розмах 109 м](https://www.nasa.gov/reference/international-space-station/) і [ферму завдовжки 94 м](https://www.nasa.gov/international-space-station/space-station-facts-and-figures/). Довжина пари розгорнутих у протилежні боки крил сонячних батарей становить 73 м. Показано базову конфігурацію з вісьмома крилами, без додаткових рулонних батарей iROSA та пристикованих кораблів. [Фото NASA JSC2021E064218](https://www.nasa.gov/wp-content/uploads/2023/01/jsc2021e064218_alt.jpg).
+- [Корпус «Габбла»](https://science.nasa.gov/mission/hubble/observatory/design/) має довжину 13,2 м і діаметр до 4,2 м. Відкрита кришка виступає за межі корпусу. Кожне крило [сонячних батарей третього покоління](https://science.nasa.gov/mission/hubble/observatory/design/electrical-power/) має розміри 7,1 × 2,6 м. Повний розмах моделі становить приблизно 20 м. [Фото NASA](https://science.nasa.gov/wp-content/uploads/2023/04/edu_srch_hubble_space_telescope-1-jpg.webp).
+
+## Рух і час
+
+Дані [CelesTrak GP](https://celestrak.org/NORAD/documentation/gp-data-formats.php) збережено 11 грудня 2026 року для роботи без мережі. Кожен набір має власний опорний момент часу (епоху). За наведеними посиланнями CelesTrak публікує оновлення, тож значення з часом зміняться.
+
+- [МКС, 25544](https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=JSON) — 11 грудня 2026 року о 10:52:33,963168 UTC.
+- [«Габбл», 20580](https://celestrak.org/NORAD/elements/gp.php?CATNR=20580&FORMAT=JSON) — 11 грудня 2026 року о 05:46:19,943040 UTC.
+
+У межах 48 годин до й після кожної епохи положення розраховує SGP4. Цей інтервал обрано для навчальної моделі. Навіть у цих межах результат приблизний. Зокрема, маневри МКС можуть суттєво змінити час прольоту. Застосунок не отримує телеметрії та не прогнозує видимість прольотів.
+
+Поза цим інтервалом позначка «ілюстративна орбіта» означає рух уздовж фіксованого еліпса за законом Кеплера. Модель бере положення й швидкість на ближній межі інтервалу. Вона не враховує подальші зміни орбіти, дату запуску й завершення місії.
+
+Координати SGP4 переводяться з TEME через істинну екваторіальну систему дати в екліптичну систему J2000. Час UT1 наближено до UTC. Лінія орбіти показує миттєвий еліпс. Під час перевірки шести векторів за допомогою [Skyfield 1.55](https://rhodesmill.org/skyfield/earth-satellites.html) максимальна розбіжність між обчисленнями становила 1,49 м після округлення вгору. Обидві програми використовували однакові орбітальні елементи, тому з цього порівняння неможливо визначити фактичну похибку положення апаратів.
+
+## satellite.js 7.2.0
+
+[Код бібліотеки](https://github.com/shashwatak/satellite-js)
+
+MIT License
+
+Copyright (C) 2013 Shashwat Kandadai, UCSC Jack Baskin School of Engineering
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+## Чорна діра
+
+Власна реалізація для Three.js та GLSL. Для нерухомого спостерігача на відстані 50 GM/c² промені поширюються в метриці Шварцшильда. Траєкторії обчислюються методом Рунге — Кутти четвертого порядку й зберігаються в таблиці. На кожному промені враховано до трьох перетинів площини акреційного диска. Той самий розв’язок задає напрямок до далекого зоряного тла. На небі виникають дуги поблизу кільця Ейнштейна. Вузька світла облямівка біля критичної кривої передає внесок нерозділених фотонних кілець.
+
+Газ на кругових орбітах рухається за кеплерівським законом. Для зміни кольору й яскравості враховано гравітаційне та доплерівське зміщення частоти. Кольори, експозиція, світіння, швидкість анімації й турбулентні волокна умовні. Диск починається на 6 GM/c². При погляді з ребра змішуються два близькі зрізи. Обертання самої чорної діри, затримка світла, магнітні поля та перенесення випромінювання в плазмі поза межами моделі.
+
+Панорама Чумацького Шляху з [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/) — Ernie Wright, NASA/Goddard Space Flight Center Scientific Visualization Studio, Gaia DR2, ESA/Gaia/DPAC. У цій сцені використано зменшену копію спільної панорами. Окремі яскраві зорі розташовано процедурно.
+
+Фізика й метод візуалізації за [Éric Bruneton, Real-time High-Quality Rendering of Non-Rotating Black Holes](https://arxiv.org/abs/2010.08735) та [NASA, Anatomy of a Black Hole](https://science.nasa.gov/universe/black-holes/anatomy/).
+
+
+Карти планет і Місяця
+
+
+- **Сонце.** Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams. [Інструмент HMI](https://sdo.gsfc.nasa.gov/data/channels.php) вимірює випромінювання поблизу лінії заліза 6173 Å. Використано зелений канал восьми зображень HMIIF з архіву NASA SDO з компенсованим потемнінням до краю диска. Дати UTC у 2024 році — 26 квітня 09:00, 29 квітня 18:00, 3 травня 06:00, 6 травня 15:00, 10 травня 00:00, 13 травня 09:00, 16 травня 18:00 і 20 травня 06:00. Зображення перепроєктовані в смуги через 45° із плавним переходом. Плями взято зі спостережень. Теплий білий тон, округлена швидкість обертання, нахил і заповнення полюсів середньою яскравістю є наближеннями. Через еволюцію активних ділянок та різну швидкість обертання на різних широтах можливі розбіжності на стиках.
+- **Меркурій.** NASA / Johns Hopkins University Applied Physics Laboratory / Carnegie Institution of Washington, [MESSENGER через NOAA SOS](https://sos.noaa.gov/catalog/datasets/mercury/). Для полярних широт додано пізнішу [мозаїку MDIS BDR, U.S. Geological Survey](https://astrogeology.usgs.gov/search/map/mercury_messenger_mdis_global_basemap_bdr_166m) з попереднього перегляду 1024 × 512. Положення двох мозаїк перевірено кореляцією. Вихідний монохромний матеріал освітлено степеневим перетворенням. Тіні в деяких кратерах залишилися із супутникових зображень.
+- **Венера.** NASA/JPL-Caltech, Kevin M. Gill, [Mariner 10, PIA23791](https://science.nasa.gov/photojournal/venus-from-mariner-10/), 7–8 лютого 1974 року. Для протилежного боку використано [Galileo SSI, PIA00072](https://science.nasa.gov/resource/venus-cloud-patterns/), 14 лютого 1990 року, NASA/JPL. З першого знімка, складеного з ультрафіолетового й помаранчевого каналів, прибрано загальний градієнт освітлення. На другому знімку використано деталі хмар у фіолетовому фільтрі. Обидві видимі ділянки перепроєктовані на сферу й плавно переходять у рівномірний світло-кремовий фон. Розміщення двох ділянок і відтінок умовні. Єдиної синхронної карти хмар ці спостереження не дають.
+- **Земля.** NASA Earth Observatory, [The Blue Marble 2002](https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/), Reto Stöckli та Robert Simmon. Оригінальні land_ocean_ice і cloud_combined збережено без перефарбування. Із кольорової різниці каналів land_shallow_topo отримано наближену маску відбиття від води.
+- **Місяць.** NASA Goddard Space Flight Center, Scientific Visualization Studio, Ernie Wright і команди LRO LROC/LOLA, [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/). Альбедо lroc_color_2k збережено без змін. Висоти ldem_16_uint зменшено з 5760 × 2880 до 4096 × 2048 і перетворено на 8-бітний рельєф для освітлення. Відновлювати з нього точну висоту в метрах не слід.
+- **Марс.** [NASA, архів NOAA Science On a Sphere](https://sos.noaa.gov/catalog/datasets/mars/), глобальна мозаїка без додаткової обробки. Каталог не деталізує камеру та дату кожного фрагмента.
+- **Юпітер.** NASA / JPL / Cassini, [Jupiter (still), NOAA SOS](https://sos.noaa.gov/catalog/datasets/jupiter-still/). Використано готову глобальну мозаїку без додаткової обробки. Архів не вказує прив’язки до системи довгот для цієї текстури.
+- **Сатурн.** NASA Goddard Space Flight Center, [Saturn (enhanced colors), NOAA SOS](https://sos.noaa.gov/catalog/datasets/saturn-enhanced-colors/). Насиченість і контраст підсилених смуг знижено, тон наближено до світло-охристого. Колір підібрано візуально.
+- **Кільця Сатурна.** NASA / JPL / Space Science Institute, [Cassini, PIA11142](https://science.nasa.gov/resource/a-full-sweep-of-saturns-rings-with-labels/), 26 листопада 2008 року. Колір взято з центральних рядків мозаїки, радіально прив’язано до меж кілець та щілини Енке. Яскравість скориговано, оскільки прозорість задається окремо. NASA Planetary Data System, Ring-Moon Systems Node, [Voyager 2 PPS](https://pds-rings.seti.org/voyager/pps/profiles.html), спостереження покриття δ Скорпіона 26 серпня 1981 року, VG2-SR/UR/NR-PPS-2/4-OCC-V1.0, KM001/PS1P0107–PS1P0114, крок 1 км. Нормальну оптичну товщину в УФ переведено в непрозорість для орієнтовного кута розкриття 25° і згладжено. Формула α = 1 − exp(−τ / sin 25°). В обох картах u = 0 відповідає 1,10, u = 1 відповідає 2,32 [екваторіального радіуса Сатурна, 60 268 км](https://ssd.jpl.nasa.gov/planets/phys_par.html). Включено головні кільця C, B і A. Тьмяні кільця D, F, G, E, залежність від кута огляду, азимутальна структура й багаторазове розсіяння світла тут не моделюються.
+- **Уран.** [Hubble OPAL, DOI 10.17909/T9G593](https://doi.org/10.17909/T9G593), NASA/ESA HST WFC3/UVIS, [оберт 2014b, 9 листопада 2014](https://archive.stsci.edu/hlsps/opal/cycle22/uranus/hlsp_opal_hst_wfc3-uvis_uranus-2014_all_v2_readme.txt). Канали F658N, F547M, F467M. Зменшено контраст і зміщено баланс кольорів. На півдні відсутнє покриття, тому перехід до рівномірного кольору зроблено за середнім відтінком південної полярної ділянки [Voyager 2, PIA00032](https://science.nasa.gov/photojournal/uranus-in-true-and-false-color/), NASA/JPL, лівий кадр. Інтерполяція з 720 × 360 до 2048 × 1024 зберігає вихідну деталізацію.
+- **Нептун.** [Voyager, архів NOAA SOS](https://sos.noaa.gov/catalog/datasets/neptune/), NASA/JPL. Блакитно-зелений відтінок орієнтований на [результати дослідження Оксфордського університету](https://www.ox.ac.uk/news/2024-01-05-new-images-reveal-what-neptune-and-uranus-really-look-0). Це візуальна корекція кольору зі збереженням історичної Великої темної плями. Реальна атмосфера відтоді змінилася.
+
+## Умови використання
+
+Модель створено для освітнього використання. Державні матеріали США, захищені винятком для творів федеральних установ, у США належать до суспільного надбання. Для матеріалів партнерів зберігаються умови власників. Жодна із зазначених установ не підтримує і не рекламує цю модель.
+
+- [NASA Images and Media Guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) та [JPL Image Use Policy](https://www.jpl.nasa.gov/jpl-image-use-policy/) дозволяють освітнє використання зі збереженням авторства. Courtesy NASA/JPL-Caltech. Окремі права на сторонні матеріали зберігаються.
+- [NASA SDO Data Rules](https://sdo.gsfc.nasa.gov/data/rules.php) охоплюють зображення HMI. Позначень про окремі обмеження у використаних зображеннях не виявлено.
+- [NOAA SOS Copyright Information](https://sos.noaa.gov/copyright/) передбачає особисте та освітнє використання матеріалів архіву. Перед комерційним перевиданням потрібно перевірити права сторонніх постачальників.
+- [USGS Copyrights and Credits](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits) стосуються полярної мозаїки Меркурія. Credit: U.S. Geological Survey.
+- [MAST Data Use](https://archive.stsci.edu/publishing/data-use) та [правила OPAL](https://archive.stsci.edu/hlsps/opal/hlsp_opal_hst_wfc3-uvis_jupiter-saturn-uranus-neptune_all_v1_readme.txt) стосуються карти Урана. Підготовлено з даних NASA/ESA Hubble Space Telescope за програмою OPAL, PI A. Simon, GO-13937. Дані архівовано Space Telescope Science Institute, яким управляє Association of Universities for Research in Astronomy, Inc. за контрактом NASA NAS 5-26555. Карти доступні за DOI 10.17909/T9G593.
+
+
+
+# Satellite texture atlas
+
+These educational textures use NASA mission imagery. Acknowledge the teams below when showing the material. The source terms are [NASA Images and Media](https://www.nasa.gov/nasa-brand-center/images-and-media/), [JPL Image Use Policy](https://www.jpl.nasa.gov/jpl-image-use-policy/) and [USGS Copyrights and Credits](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits). Third-party rights remain with their owners. No endorsement is implied.
+
+All 19 JPEGs use north-up 2:1 cylindrical mapping. Keep the standard Three.js TextureLoader flipY and use sRGB. Source longitudes are preserved. The viewing angle is illustrative. Mosaics combine exposures with different resolutions, lighting, filter bands and acquisition times. Visible seams, shadowing and low-resolution areas may remain. Large dark gray blanks mark unavailable coverage. No surface features were drawn in.
+
+## Jupiter
+
+NASA/JPL, USGS Astrogeology Science Center. [Voyager and Galileo global mosaics](https://astrogeology.usgs.gov/search/map/jupiter-voyager-and-galileo-global-mosaics). Original USGS raster names and checksums are recorded in the build script.
+
+| File | Mosaic | Center |
+| --- | --- | --- |
+| io.jpg | Galileo SSI and Voyager, color merge, 1 km | 0° |
+| europa.jpg | Voyager and Galileo SSI, grayscale, 500 m | 180° |
+| ganymede.jpg | Voyager and Galileo SSI, color, 1.435 km | 180° |
+| callisto.jpg | Voyager and Galileo SSI, grayscale, 1 km | 180° |
+
+The source products include lower-resolution fills. Europa, Ganymede and Callisto retain gaps near the poles.
+
+## Saturn
+
+NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute. Paul Schenk assembled the 2014 Cassini ISS mosaics. These enhanced colors include ultraviolet and infrared information.
+
+- [dione.jpg · PIA18434](https://science.nasa.gov/photojournal/color-maps-of-dione-2014/)
+- [enceladus.jpg · PIA18435](https://science.nasa.gov/photojournal/color-maps-of-enceladus-2014/)
+- [iapetus.jpg · PIA18436](https://science.nasa.gov/photojournal/color-maps-of-iapetus-2014/)
+- [mimas.jpg · PIA18437](https://science.nasa.gov/photojournal/color-maps-of-mimas-2014/)
+- [rhea.jpg · PIA18438](https://science.nasa.gov/photojournal/color-maps-of-rhea-2014/)
+- [tethys.jpg · PIA18439](https://science.nasa.gov/photojournal/color-maps-of-tethys-2014/)
+
+[titan.jpg · PIA19658](https://science.nasa.gov/photojournal/titan-global-map-june-2015/) uses NASA/JPL-Caltech/Space Science Institute, Cassini ISS, June 2015, via USGS. This grayscale map shows surface brightness at 938 nm through Titan’s haze, centered on 180°. The visible atmosphere obscures the surface.
+
+## Mars
+
+NASA/JPL/Solar System Simulator. USGS processing of Viking imagery. [phobos.jpg](https://science.nasa.gov/3d-resources/mars-phobos/) and [deimos.jpg](https://science.nasa.gov/3d-resources/mars-deimos/) are grayscale simulator textures. Both bodies have irregular shapes. A sphere approximates their geometry.
+
+## Uranus
+
+USGS/Tammy Becker & JPL/Caltech, NASA 3D Resources. Voyager 2 photographed chiefly southern latitudes. The unmapped north is gray. These are grayscale textures.
+
+- [ariel.jpg](https://science.nasa.gov/3d-resources/uranus-ariel/)
+- [miranda.jpg](https://science.nasa.gov/3d-resources/uranus-miranda/)
+- [oberon.jpg](https://science.nasa.gov/3d-resources/uranus-oberon/) uses the Oberon TIFF because the page's JPEG link pointed to Ariel.
+- [titania.jpg](https://science.nasa.gov/3d-resources/uranus-titania/)
+- [umbriel.jpg](https://science.nasa.gov/3d-resources/uranus-umbriel/)
+
+## Neptune
+
+[triton.jpg · PIA18668](https://science.nasa.gov/photojournal/map-of-triton/). NASA/JPL-Caltech/Lunar & Planetary Institute, Paul Schenk. Enhanced-color Voyager 2 mosaic from the 1989 flyby. Much of the northern hemisphere is unobserved.
+
+
+
+Three.js
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+Nunito
+Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Додаткові джерела
+# Джерела для реплік Зорика
+
+У кожному рядку наведено підстави для варіантів b і c. Звертання до Лілі, жарти, здогадки й завдання в польоті належать персонажу.
+
+| Ключ | Факти та джерела |
+| --- | --- |
+| earth | [NASA про день і ніч](https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-earth-grades-k-4/) та [тривалість земного року](https://science.nasa.gov/earth/facts/). |
+| sun | [NASA про Сонце](https://science.nasa.gov/sun/facts/). Діаметр порядку ста земних діаметрів. На екваторі оберт триває близько 25 діб, на полюсах близько 36. |
+| horizon | [NASA про вигляд земного обрію з орбіти](https://www.nasa.gov/image-article/space-station-view-of-sun-over-earth-from-space/). |
+| shift | [NASA про ефект Доплера](https://science.nasa.gov/asset/webb/doppler-shift-of-a-stars-spectrum/). Під час зближення частота зростає, під час віддалення довжина хвилі збільшується. |
+| pattern | [NASA про сузір’я в різних культурах](https://science.nasa.gov/learn/heat/resource/cultural-star-knowledge-booklet/). |
+| mars | [NASA про Марс](https://science.nasa.gov/mars/facts/). Фобос і Деймос, вулкан Олімп. |
+| jupiter | [NASA про Юпітер](https://science.nasa.gov/jupiter/facts/). Велика червона пляма й оберт приблизно за 9,9 години. |
+| saturn | [NASA про Сатурн](https://science.nasa.gov/saturn/facts/). Шестикутна течія над північним полюсом. Гігантська ванна ілюструє середню густину планети. |
+| moon | [NASA про Місяць](https://science.nasa.gov/moon/facts/). На поверхні тяжіння становить шосту частину земного. Середня відстань до Землі дорівнює приблизно тридцяти її діаметрам. |
+| mercury | [NASA про Меркурій](https://science.nasa.gov/mercury/facts/). Подвійний схід Сонця в деяких місцях і лід у затінених полярних кратерах. |
+| venus | [NASA про Венеру](https://science.nasa.gov/venus/venus-facts/). Схід Сонця на заході й фази планети. |
+| uranus | [NASA про Уран](https://science.nasa.gov/uranus/facts/). Тринадцять тьмяних кілець і рік тривалістю близько 84 земних років. |
+| neptune | [NASA про Нептун](https://science.nasa.gov/neptune/facts/). Час подорожі світла й зворотний рух Тритона. |
+| star | [NASA про народження зір](https://science.nasa.gov/universe/star-clusters-inside-the-universes-stellar-collections/) та [мерехтіння](https://science.nasa.gov/image-article/apod-2021-february-10-firing-lasers-to-tame-the-sky/). |
+| sirius | [NASA про Собачу зорю](https://science.nasa.gov/asset/hubble/the-dog-star-sirius-and-its-tiny-companion/). Відстань становить 8,6 світлового року. Варіант c розрахований на шестирічну слухачку. |
+| vega | [NASA про Літній трикутник](https://science.nasa.gov/solar-system/skywatching/night-sky-network/summer-triangle-corner-vega/) та [відстань до Веги](https://www.nasa.gov/missions/dart/nasas-dart-captures-one-of-night-skys-brightest-stars/). |
+| polaris | [NASA про потрійну систему](https://science.nasa.gov/asset/hubble/hubble-images-polariss-companion/) й [місце Полярної в Малому Ковші](https://science.nasa.gov/solar-system/skywatching/what-is-the-north-star-and-how-do-you-find-it/). |
+| betelgeuse | [NASA про пилове затемнення](https://science.nasa.gov/asset/hubble/disruption-of-the-red-supergiant-star-betelgeuse/) й [пульсації Бетельгейзе](https://science.nasa.gov/missions/hubble/what-is-betelgeuse-inside-the-strange-volatile-star/). |
+| gravity, orbit | [NASA про орбіти](https://spaceplace.nasa.gov/orbits/en/) та [тривалість року](https://spaceplace.nasa.gov/years-on-other-planets/sp/). Три запуски відповідають режимам у scripts/cosmos/gravity.js. |
+| river | [JILA, Університет Колорадо, річкова модель](https://jila.colorado.edu/~ajsh/astr3740_14/river.pdf). Лінії ілюструють зростання швидкості вільного падіння при наближенні до масивного тіла. Річка є образним порівнянням. |
+| intro, lift, distance, choose, sky | Ігрові підказки та запитання без додаткових астрономічних тверджень. |
+
+# Джерела для зупинок Зорика
+
+## Супутники
+
+Для кожної репліки використано відповідну сторінку NASA Science.
+
+- [phobos](https://science.nasa.gov/mars/moons/phobos/) — Три оберти за добу.
+- [deimos](https://science.nasa.gov/mars/moons/deimos/) — Найдовший вимір близько 15 км.
+- [io](https://science.nasa.gov/jupiter/moons/io/) — Сотні вулканів і фонтани лави.
+- [europa](https://science.nasa.gov/jupiter/moons/europa/) — Ймовірний підлідний океан.
+- [ganymede](https://science.nasa.gov/jupiter/moons/ganymede/) — Полярні сяйва.
+- [callisto](https://science.nasa.gov/jupiter/moons/callisto/) — Густа мережа ударних кратерів.
+- [mimas](https://science.nasa.gov/saturn/moons/mimas/) — Кратер Гершель.
+- [enceladus](https://science.nasa.gov/saturn/moons/enceladus/) — Струмені водяної пари й криги.
+- [tethys](https://science.nasa.gov/saturn/moons/tethys/) — Долина Ітака.
+- [dione](https://science.nasa.gov/saturn/moons/dione/) — Світлі стіни каньйонів.
+- [rhea](https://science.nasa.gov/saturn/moons/rhea/) — За оцінкою густини переважає лід.
+- [titan](https://science.nasa.gov/saturn/moons/titan/) — Опади з метану, річки й озера.
+- [iapetus](https://science.nasa.gov/saturn/moons/iapetus/) — Різна яскравість півкуль.
+- [miranda](https://science.nasa.gov/uranus/moons/miranda/) — Оцінка часу падіння камінця з найвищої скелі.
+- [ariel](https://science.nasa.gov/uranus/moons/ariel/) — Синхронне обертання.
+- [umbriel](https://science.nasa.gov/uranus/moons/umbriel/) — Світле кільце на поверхні.
+- [titania](https://science.nasa.gov/uranus/moons/titania/) — Найбільший супутник Урана та походження назви.
+- [oberon](https://science.nasa.gov/uranus/moons/oberon/) — Гора заввишки близько шести кілометрів.
+- [triton](https://science.nasa.gov/neptune/moons/triton/) — Азотний іній.
+
+## Інші зупинки
+
+- iss — [NASA про станцію](https://www.nasa.gov/missions/station/spot-the-station-frequently-asked-questions/). За добу екіпаж може побачити 16 світанків.
+- hubble — [NASA про орбіту телескопа](https://science.nasa.gov/mission/hubble/overview/faqs/). Хмари залишаються внизу.
+- hole, hole_b — [NASA про будову чорної діри](https://science.nasa.gov/universe/black-holes/anatomy/). Світиться гарячий газ в акреційному диску. Вигляд далекого краю залежить від кута спостереження.
+- inner, inner_b, outer — [NASA про внутрішні планети та зовнішніх гігантів](https://science.nasa.gov/learn/basics-of-space-flight/chapter1-1/).
+- outer_b — [NASA про кільця гігантів](https://science.nasa.gov/exoplanets/big-questions/) і [видимість кілець Сатурна](https://science.nasa.gov/saturn/facts/).
+- spin, spin_b — [NASA Space Place про планетні роки](https://spaceplace.nasa.gov/years-on-other-planets/en/). У моделі прискорюється відтворення руху. Земний рік коротший за марсіанський.
+- relative, relative_b — [NASA Space Place про плин часу за великої швидкості](https://spaceplace.nasa.gov/time-travel/en/). Порівнюємо тривалість подорожі за бортовим і земним годинниками, синхронізованими перед вильотом. Приклад стосується руху поблизу швидкості світла без значних гравітаційних ефектів.
+- fall, fall_b — [NASA про рух по орбіті](https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-an-orbit/). Для другої репліки потрібна траєкторія замкненої орбіти.
+- land, land_b — ігрова сцена повернення на галявину.
